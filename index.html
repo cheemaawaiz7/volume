@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Columnar Transposition Cipher educational encryption and decryption tool by M Awaiz Munawar.">
+  <title>Columnar Cipher Lab | M Awaiz Munawar</title>
+  <style>
+    :root {
+      --bg: #08111f; --panel: #101d30; --panel2: #14243a; --text: #edf4ff;
+      --muted: #a8b7cc; --accent: #62d6b5; --accent2: #7aa7ff; --line: #263a55;
+      --danger: #ff8c8c;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; color: var(--text);
+      background: radial-gradient(circle at 15% 0%, #183553 0, transparent 34%), var(--bg);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    .wrap { width: min(1080px, calc(100% - 32px)); margin: 0 auto; padding: 34px 0 48px; }
+    header { display:flex; justify-content:space-between; align-items:center; gap:18px; margin-bottom:30px; }
+    .brand { display:flex; align-items:center; gap:12px; font-weight:800; letter-spacing:.2px; font-size:19px; }
+    .logo { width:42px; height:42px; border-radius:13px; display:grid; place-items:center; color:#06131d; background:var(--accent); font-size:23px; }
+    .tag { color:var(--accent); border:1px solid #286958; background:#102b2a; padding:7px 11px; border-radius:999px; font-size:12px; font-weight:700; }
+    .hero { margin: 16px 0 24px; }
+    h1 { font-size:clamp(32px, 5vw, 52px); line-height:1.05; margin:0 0 12px; letter-spacing:-1.5px; }
+    h1 span { color:var(--accent); }
+    .lead { color:var(--muted); max-width:720px; line-height:1.65; margin:0; }
+    .profile { display:flex; flex-wrap:wrap; gap:10px; margin-top:20px; }
+    .profile div { background:rgba(20,36,58,.85); border:1px solid var(--line); border-radius:12px; padding:10px 14px; color:var(--muted); font-size:13px; }
+    .profile strong { color:var(--text); margin-left:5px; }
+    .layout { display:grid; grid-template-columns:1.15fr .85fr; gap:18px; align-items:start; }
+    .card { background:linear-gradient(180deg, rgba(18,33,53,.98), rgba(13,26,43,.98)); border:1px solid var(--line); border-radius:18px; padding:22px; box-shadow:0 18px 45px rgba(0,0,0,.16); }
+    .card h2 { font-size:18px; margin:0 0 5px; }
+    .sub { color:var(--muted); font-size:13px; line-height:1.5; margin:0 0 18px; }
+    .tabs { display:flex; gap:8px; background:#0a1728; padding:5px; border-radius:12px; margin-bottom:18px; }
+    .tabs button { flex:1; border:0; border-radius:9px; padding:11px; background:transparent; color:var(--muted); font-weight:700; cursor:pointer; }
+    .tabs button.active { background:var(--accent); color:#062018; }
+    label { display:block; font-size:13px; font-weight:700; margin:14px 0 8px; }
+    textarea, input { width:100%; border:1px solid #314965; border-radius:11px; background:#091729; color:var(--text); padding:13px 14px; font:inherit; outline:none; }
+    textarea { min-height:142px; resize:vertical; line-height:1.5; }
+    input:focus, textarea:focus { border-color:var(--accent2); box-shadow:0 0 0 3px rgba(122,167,255,.12); }
+    .hint { color:var(--muted); font-size:12px; margin-top:7px; line-height:1.5; }
+    .actions { display:flex; gap:9px; flex-wrap:wrap; margin-top:17px; }
+    .primary, .secondary { border:0; border-radius:10px; padding:12px 17px; font-weight:800; cursor:pointer; }
+    .primary { background:var(--accent); color:#062018; flex:1; }
+    .secondary { background:#203650; color:var(--text); border:1px solid #36516f; }
+    button:hover { filter:brightness(1.08); }
+    .output { margin-top:18px; padding:15px; background:#091729; border:1px solid var(--line); border-radius:12px; }
+    .output-head { display:flex; justify-content:space-between; gap:10px; align-items:center; margin-bottom:9px; }
+    .output-head strong { font-size:13px; }
+    #result { min-height:54px; white-space:pre-wrap; overflow-wrap:anywhere; color:var(--accent); line-height:1.55; font-family:ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .error { color:var(--danger) !important; }
+    .mini { font-size:11px; padding:7px 10px; }
+    .steps { display:grid; gap:12px; }
+    .step { display:flex; gap:12px; align-items:flex-start; }
+    .num { flex:0 0 28px; height:28px; display:grid; place-items:center; border-radius:9px; background:#1c3852; color:var(--accent); font-weight:800; font-size:12px; }
+    .step p { margin:2px 0 0; color:var(--muted); font-size:13px; line-height:1.55; }
+    .step strong { color:var(--text); }
+    .warning { margin-top:18px; border:1px solid #66502b; background:#2a2418; color:#f4d69b; border-radius:12px; padding:13px 14px; font-size:12px; line-height:1.55; }
+    .footer { text-align:center; color:#8294aa; font-size:12px; margin-top:25px; }
+    @media (max-width:760px) { .layout { grid-template-columns:1fr; } header { align-items:flex-start; } .tag { white-space:nowrap; } .card { padding:18px; } }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header>
+      <div class="brand"><div class="logo">⌘</div><div>CRYPTOLAB <span style="color:var(--muted);font-weight:500">/ INFOSEC</span></div></div>
+      <div class="tag">CLASSICAL CIPHER TOOL</div>
+    </header>
+
+    <section class="hero">
+      <h1>Columnar <span>Transposition</span><br>Cipher</h1>
+      <p class="lead">An interactive educational tool for encrypting and decrypting messages with the Columnar Transposition Cipher. Enter a message and a keyword to see how rearranging character positions creates ciphertext.</p>
+      <div class="profile">
+        <div>Student<strong>M Awaiz Munawar</strong></div>
+        <div>Roll No.<strong>25011598-147</strong></div>
+        <div>Subject<strong>Information Security</strong></div>
+      </div>
+    </section>
+
+    <section class="layout">
+      <div class="card">
+        <h2>Encryption workspace</h2>
+        <p class="sub">Choose a mode, enter your text and keyword, then run the cipher.</p>
+        <div class="tabs" role="tablist" aria-label="Cipher mode">
+          <button id="encTab" class="active" type="button" aria-selected="true">Encrypt</button>
+          <button id="decTab" type="button" aria-selected="false">Decrypt</button>
+        </div>
+        <label for="message">Message / ciphertext</label>
+        <textarea id="message" placeholder="Type your message here...">WE ARE DISCOVERED FLEE AT ONCE</textarea>
+        <label for="key">Keyword</label>
+        <input id="key" type="text" value="ZEBRA" placeholder="Example: ZEBRA" autocomplete="off">
+        <p class="hint">Use letters for the keyword. Spaces and punctuation in the message are preserved as characters.</p>
+        <div class="actions">
+          <button class="primary" id="runBtn" type="button">Encrypt message</button>
+          <button class="secondary" id="sampleBtn" type="button">Load sample</button>
+          <button class="secondary" id="clearBtn" type="button">Clear</button>
+        </div>
+        <div class="output">
+          <div class="output-head"><strong id="outputTitle">Encrypted output</strong><button class="secondary mini" id="copyBtn" type="button">Copy</button></div>
+          <div id="result" aria-live="polite">Your result will appear here.</div>
+        </div>
+      </div>
+
+      <aside class="card">
+        <h2>How the cipher works</h2>
+        <p class="sub">A transposition cipher changes the positions of characters rather than substituting them with different characters.</p>
+        <div class="steps">
+          <div class="step"><div class="num">01</div><p><strong>Choose a keyword.</strong><br>The letters of the keyword determine the order in which columns are read.</p></div>
+          <div class="step"><div class="num">02</div><p><strong>Write the message in rows.</strong><br>Fill a grid from left to right, using the keyword length as the number of columns.</p></div>
+          <div class="step"><div class="num">03</div><p><strong>Read columns in key order.</strong><br>Sort the keyword letters alphabetically. Ties are resolved from left to right.</p></div>
+          <div class="step"><div class="num">04</div><p><strong>Decrypt by reversing the layout.</strong><br>Restore the column lengths, fill columns in key order, then read across the rows.</p></div>
+        </div>
+        <div class="warning"><strong>Security note:</strong> The classical Columnar Transposition Cipher is not secure for modern communication. It is included for learning cryptography concepts, not for protecting real confidential data.</div>
+      </aside>
+    </section>
+    <div class="footer">Information Security Project · Columnar Transposition Cipher · M Awaiz Munawar · 25011598-147</div>
+  </main>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    let mode = "encrypt";
+
+    function columnOrder(key) {
+      return [...key.toUpperCase()].map((letter, index) => ({letter, index}))
+        .sort((a, b) => a.letter.localeCompare(b.letter) || a.index - b.index)
+        .map(item => item.index);
+    }
+
+    function encrypt(text, key) {
+      const cols = key.length;
+      const order = columnOrder(key);
+      let output = "";
+      for (const col of order) {
+        for (let i = col; i < text.length; i += cols) output += text[i];
+      }
+      return output;
+    }
+
+    function decrypt(ciphertext, key) {
+      const cols = key.length;
+      const rows = Math.ceil(ciphertext.length / cols);
+      const remainder = ciphertext.length % cols;
+      const lengths = Array.from({length: cols}, (_, col) =>
+        Math.floor(ciphertext.length / cols) + (remainder > 0 && col < remainder ? 1 : 0)
+      );
+      const order = columnOrder(key);
+      const columns = Array(cols).fill("");
+      let position = 0;
+      for (const col of order) {
+        const length = lengths[col];
+        columns[col] = ciphertext.slice(position, position + length);
+        position += length;
+      }
+      let output = "";
+      for (let row = 0; row < rows; row++) {
+        for (let col = 0; col < cols; col++) {
+          if (row < columns[col].length) output += columns[col][row];
+        }
+      }
+      return output;
+    }
+
+    function run() {
+      const message = $("message").value;
+      const key = $("key").value.trim();
+      $("result").classList.remove("error");
+      if (!message.length) return showError("Please enter a message.");
+      if (!key.length || !/^[a-zA-Z]+$/.test(key)) return showError("Please enter a keyword containing letters only.");
+      $("result").textContent = mode === "encrypt" ? encrypt(message, key) : decrypt(message, key);
+      $("outputTitle").textContent = mode === "encrypt" ? "Encrypted output" : "Decrypted output";
+    }
+    function showError(message) {
+      $("result").textContent = message;
+      $("result").classList.add("error");
+    }
+    function setMode(next) {
+      mode = next;
+      $("encTab").classList.toggle("active", mode === "encrypt");
+      $("decTab").classList.toggle("active", mode === "decrypt");
+      $("encTab").setAttribute("aria-selected", mode === "encrypt");
+      $("decTab").setAttribute("aria-selected", mode === "decrypt");
+      $("runBtn").textContent = mode === "encrypt" ? "Encrypt message" : "Decrypt message";
+      $("outputTitle").textContent = mode === "encrypt" ? "Encrypted output" : "Decrypted output";
+      $("result").textContent = "Your result will appear here.";
+      $("result").classList.remove("error");
+    }
+    $("encTab").addEventListener("click", () => setMode("encrypt"));
+    $("decTab").addEventListener("click", () => setMode("decrypt"));
+    $("runBtn").addEventListener("click", run);
+    $("sampleBtn").addEventListener("click", () => {
+      $("message").value = mode === "encrypt" ? "WE ARE DISCOVERED FLEE AT ONCE" : encrypt("WE ARE DISCOVERED FLEE AT ONCE", "ZEBRA");
+      $("key").value = "ZEBRA";
+      run();
+    });
+    $("clearBtn").addEventListener("click", () => {
+      $("message").value = ""; $("result").textContent = "Your result will appear here.";
+      $("result").classList.remove("error");
+    });
+    $("copyBtn").addEventListener("click", async () => {
+      const value = $("result").textContent;
+      if (!value || value === "Your result will appear here.") return;
+      try {
+        await navigator.clipboard.writeText(value);
+        $("copyBtn").textContent = "Copied!";
+        setTimeout(() => $("copyBtn").textContent = "Copy", 1400);
+      } catch {
+        showError("Copy is unavailable in this browser. Select the output and copy it manually.");
+      }
+    });
+  </script>
+</body>
+</html>
